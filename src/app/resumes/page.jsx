@@ -51,6 +51,8 @@ export default function ResumesDashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [dateFilter, setDateFilter] = useState('ALL'); // ALL, TODAY, WEEK, MONTH, CUSTOM
   const [customDate, setCustomDate] = useState('');
+  const [locationFilter, setLocationFilter] = useState('ALL');
+  const [customLocation, setCustomLocation] = useState('');
   
   // Selection State
   const [selectedIds, setSelectedIds] = useState([]);
@@ -292,6 +294,28 @@ export default function ResumesDashboard() {
     );
 
     if (!matchesSearch) return false;
+
+    if (locationFilter !== 'ALL') {
+      const locText = `${app.location || ''} ${app.message || ''}`.toLowerCase();
+      if (locationFilter === 'OTHER') {
+        const customLoc = customLocation.trim().toLowerCase();
+        if (customLoc && !locText.includes(customLoc)) return false;
+      } else {
+        const locationKeywords = {
+          Remote: ['remote', 'wfh', 'work from home'],
+          Delhi: ['delhi', 'new delhi', 'ncr'],
+          Noida: ['noida'],
+          Gurgaon: ['gurgaon', 'gurugram'],
+          Bangalore: ['bangalore', 'bengaluru'],
+          Mumbai: ['mumbai'],
+          Pune: ['pune'],
+          Hyderabad: ['hyderabad'],
+          Jaipur: ['jaipur'],
+        };
+        const keywords = locationKeywords[locationFilter] || [locationFilter.toLowerCase()];
+        if (!keywords.some(kw => locText.includes(kw))) return false;
+      }
+    }
 
     if (dateFilter === 'ALL') return true;
 
@@ -612,8 +636,36 @@ export default function ResumesDashboard() {
             )}
           </div>
 
-          {/* Date Filter Controls */}
+          {/* Location & Date Filter Controls */}
           <div className="resume-filter-controls">
+            <select
+              value={locationFilter}
+              onChange={(e) => setLocationFilter(e.target.value)}
+              className="resume-select-filter"
+            >
+              <option value="ALL">📍 All Locations</option>
+              <option value="Remote">🏠 Remote / WFH</option>
+              <option value="Delhi">📍 Delhi / NCR</option>
+              <option value="Noida">📍 Noida</option>
+              <option value="Gurgaon">📍 Gurgaon / Gurugram</option>
+              <option value="Bangalore">📍 Bangalore / Bengaluru</option>
+              <option value="Mumbai">📍 Mumbai</option>
+              <option value="Pune">📍 Pune</option>
+              <option value="Hyderabad">📍 Hyderabad</option>
+              <option value="Jaipur">📍 Jaipur</option>
+              <option value="OTHER">🔍 Custom Location...</option>
+            </select>
+
+            {locationFilter === 'OTHER' && (
+              <input
+                type="text"
+                placeholder="Type city / location..."
+                value={customLocation}
+                onChange={(e) => setCustomLocation(e.target.value)}
+                className="resume-date-input"
+              />
+            )}
+
             <select
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
@@ -703,7 +755,7 @@ export default function ResumesDashboard() {
                 ) : filteredApplications.length === 0 ? (
                   <tr>
                     <td colSpan="7" style={{ padding: '4rem', textAlign: 'center', color: '#94a3b8' }}>
-                      {searchQuery || dateFilter !== 'ALL' 
+                      {searchQuery || dateFilter !== 'ALL' || locationFilter !== 'ALL' 
                         ? 'No applicants match your search/date filter.' 
                         : 'No applications found in the database.'}
                     </td>

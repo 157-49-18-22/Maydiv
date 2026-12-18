@@ -1,5 +1,26 @@
 import { NextResponse } from 'next/server';
 
+const pdfTextCache = new Map();
+
+async function extractPdfText(id, fileData, fileMime) {
+  if (!fileData) return '';
+  if (fileMime && !fileMime.toLowerCase().includes('pdf')) return '';
+  if (pdfTextCache.has(id)) return pdfTextCache.get(id);
+
+  try {
+    const pdfParseModule = await import('pdf-parse');
+    const pdfParse = pdfParseModule.default || pdfParseModule;
+    const buffer = Buffer.from(fileData, 'base64');
+    const parsed = await pdfParse(buffer);
+    const text = (parsed?.text || '').replace(/\s+/g, ' ').trim().slice(0, 4000);
+    pdfTextCache.set(id, text);
+    return text;
+  } catch {
+    pdfTextCache.set(id, '');
+    return '';
+  }
+}
+
 export async function GET(request) {
   try {
     const mysql = await import('mysql2/promise');
@@ -13,13 +34,20 @@ export async function GET(request) {
     });
 
     const [rows] = await connection.execute(
-      'SELECT id, name, email, message, resume_file, applied_at FROM career_applications ORDER BY id DESC'
+      'SELECT id, name, email, message, resume_file, applied_at, file_data, file_mime FROM career_applications ORDER BY id DESC'
     );
     await connection.end();
 
+    const enrichedRows = await Promise.all(
+      rows.map(async ({ file_data, file_mime, ...rest }) => ({
+        ...rest,
+        pdf_text: await extractPdfText(rest.id, file_data, file_mime),
+      }))
+    );
+
     return NextResponse.json({
       success: true,
-      data: rows
+      data: enrichedRows
     });
   } catch (error) {
     console.error('Error fetching resume applications:', error);

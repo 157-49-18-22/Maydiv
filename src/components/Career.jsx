@@ -20,8 +20,9 @@ const Career = () => {
   const [mounted, setMounted] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
   const [activeFilter, setActiveFilter] = useState('All');
+  const [expandedJobId, setExpandedJobId] = useState(null);
   const [selectedFileName, setSelectedFileName] = useState('');
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [formData, setFormData] = useState({ name: '', email: '', jobRole: '', preferredLocation: '', message: '' });
   const [resumeFile, setResumeFile] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState({ type: '', message: '' });
@@ -52,23 +53,98 @@ const Career = () => {
   const careerData = [
     {
       id: 1,
-      title: "Business Development Executive (Sales)",
-      description: "Drive business growth, identify new prospective clients, and build strong client relationships.",
+      title: "Full Stack Developer",
+      description: `Experience: 3+ Years
+
+Required Skills:
+• Strong expertise in React.js, Next.js, Node.js.
+• Experience with JavaScript/TypeScript.
+• Backend development using Express.js, NestJS, or similar frameworks.
+• Database management: PostgreSQL, MySQL, MongoDB.
+• REST APIs, GraphQL, authentication and integrations.
+• Git, CI/CD, and deployment workflows.
+• Experience building scalable and secure applications.`,
       image: "/Rectangle 2.png",
-      category: "Sales",
-      location: "Remote / On-site",
-      type: "Full-time",
-      experience: "1-3 years"
+      category: "Engineering",
+      location: "On-site / Hybrid / Remote",
+      type: "Full-Time",
+      experience: "3+ Years"
     },
     {
       id: 2,
-      title: "Performance & Growth Marketing Specialist",
-      description: "Plan and execute targeted ad campaigns, optimize conversion funnels, and drive inbound leads.",
-      image: "/im89.png",
-      category: "Marketing",
-      location: "Remote / On-site",
-      type: "Full-time",
-      experience: "1-3 years"
+      title: "AI / ML Engineer",
+      description: `Experience: 3+ Years
+
+Required Skills:
+• Strong knowledge of Python and AI/ML frameworks.
+• Experience with Machine Learning and Deep Learning.
+• Knowledge of LLMs, Generative AI, and AI agents.
+• Experience with OpenAI APIs, LangChain, RAG architectures.
+• Vector databases and embedding technologies.
+• Model development, training, evaluation, and deployment.
+• AI workflow automation and API integrations.`,
+      image: "/Rectangle 2.png",
+      category: "Engineering",
+      location: "On-site / Hybrid / Remote",
+      type: "Full-Time",
+      experience: "3+ Years"
+    },
+    {
+      id: 3,
+      title: "System Design / Software Architect",
+      description: `Experience: 3+ Years
+
+Required Skills:
+• Strong understanding of system architecture and software design.
+• Experience designing scalable, distributed systems.
+• Microservices architecture and API design.
+• Database architecture and optimization.
+• Cloud architecture (AWS, Azure, or GCP).
+• High availability, security, and performance optimization.
+• Knowledge of system scalability and infrastructure planning.`,
+      image: "/Rectangle 2.png",
+      category: "Engineering",
+      location: "On-site / Hybrid / Remote",
+      type: "Full-Time",
+      experience: "3+ Years"
+    },
+    {
+      id: 4,
+      title: "QA Engineer / Automation Tester",
+      description: `Experience: 3+ Years
+
+Required Skills:
+• Manual and automated software testing.
+• Experience with Selenium, Cypress, or Playwright.
+• API testing using Postman or similar tools.
+• Test case creation and test planning.
+• Regression, integration, functional, and performance testing.
+• Bug tracking and reporting.
+• Knowledge of CI/CD testing pipelines.`,
+      image: "/Rectangle 2.png",
+      category: "Engineering",
+      location: "On-site / Hybrid / Remote",
+      type: "Full-Time",
+      experience: "3+ Years"
+    },
+    {
+      id: 5,
+      title: "DevOps Engineer",
+      description: `Experience: 3+ Years
+
+Required Skills:
+• Strong knowledge of AWS, Azure, or GCP.
+• Docker and Kubernetes.
+• CI/CD pipelines (Jenkins, GitHub Actions, GitLab CI).
+• Linux server administration.
+• Infrastructure as Code (Terraform/Ansible).
+• Monitoring, logging, and server security.
+• Cloud infrastructure management and optimization.`,
+      image: "/Rectangle 2.png",
+      category: "Engineering",
+      location: "On-site / Hybrid / Remote",
+      type: "Full-Time",
+      experience: "3+ Years"
     }
   ];
 
@@ -112,7 +188,12 @@ const Career = () => {
       const data = new FormData();
       data.append('name', formData.name);
       data.append('email', formData.email);
-      data.append('message', formData.message);
+      const combinedMessage = [
+        formData.jobRole ? `Role: ${formData.jobRole}` : '',
+        formData.preferredLocation ? `Preferred Location: ${formData.preferredLocation}` : '',
+        formData.message || ''
+      ].filter(Boolean).join('\n');
+      data.append('message', combinedMessage);
       if (resumeFile) {
         data.append('resume', resumeFile);
       }
@@ -291,6 +372,68 @@ const Career = () => {
           <p className="career-intro-description">Kickstart your journey with Maydiv and grow in a dynamic, innovative, and collaborative environment. Your ideas, skills, and passion can make a real impact from day one.</p>
         </div>
       </div>
+
+      {/* About MAYDIV Infotech Premium Overview */}
+      <section
+        style={{
+          maxWidth: '1200px',
+          margin: '1.5rem auto 2.5rem',
+          padding: '0 1.5rem',
+        }}
+      >
+        <div
+          style={{
+            background: 'linear-gradient(135deg, rgba(24, 22, 44, 0.95), rgba(34, 24, 58, 0.9))',
+            border: '1px solid rgba(236, 72, 153, 0.25)',
+            borderRadius: '18px',
+            padding: '2rem',
+            boxShadow: '0 12px 35px rgba(0, 0, 0, 0.35)',
+          }}
+        >
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+              gap: '0.9rem',
+              marginBottom: '1.5rem',
+            }}
+          >
+            {[
+              { label: 'Company', value: 'MAYDIV Infotech' },
+              { label: 'Experience', value: 'Minimum 3+ Years' },
+              { label: 'Employment Type', value: 'Full-Time' },
+              { label: 'Work Mode', value: 'On-site / Hybrid / Remote (as applicable)' },
+            ].map((item) => (
+              <div
+                key={item.label}
+                style={{
+                  background: 'rgba(255, 255, 255, 0.04)',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  borderRadius: '12px',
+                  padding: '0.85rem 1rem',
+                }}
+              >
+                <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#f472b6', fontWeight: 700, marginBottom: '0.25rem' }}>
+                  {item.label}
+                </div>
+                <div style={{ color: '#ffffff', fontSize: '0.95rem', fontWeight: 600 }}>
+                  {item.value}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <h3 style={{ color: '#ffffff', fontSize: '1.35rem', fontWeight: 700, marginBottom: '0.75rem' }}>
+            About MAYDIV Infotech
+          </h3>
+          <p style={{ color: '#cbd5e1', lineHeight: 1.75, marginBottom: '0.75rem', fontSize: '0.98rem' }}>
+            MAYDIV Infotech is a technology and software development company focused on enterprise software, AI-driven solutions, business automation, ERP, CRM, SaaS products, and scalable digital infrastructure.
+          </p>
+          <p style={{ color: '#cbd5e1', lineHeight: 1.75, margin: 0, fontSize: '0.98rem' }}>
+            We are looking for highly skilled and experienced technology professionals who can contribute to the design, development, testing, deployment, and maintenance of enterprise-grade software solutions.
+          </p>
+        </div>
+      </section>
       
       <div className="career-main-content">
         <div className="career-jobs-section">
@@ -303,18 +446,37 @@ const Career = () => {
           
           <div className="career-jobs-list">
             {mainCareers.length > 0 ? (
-              mainCareers.map((career, index) => (
-                <div key={career.id} className="career-job-card">
-                  <div className="career-job-content">
-                    <h3 className="career-job-title">{career.title}</h3>
-                    <p className="career-job-location">Location: {career.location}</p>
-                    <p className="career-job-description">{career.description}</p>
+              mainCareers.map((career) => {
+                const isExpanded = expandedJobId === career.id;
+                return (
+                  <div
+                    key={career.id}
+                    className="career-job-card"
+                    onClick={() => setExpandedJobId(isExpanded ? null : career.id)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <div className="career-job-content">
+                      <h3 className="career-job-title">{career.title}</h3>
+                      <p className="career-job-location">Location: {career.location}</p>
+                      <p className="career-job-location">Experience: {career.experience}</p>
+                      {isExpanded && (
+                        <p className="career-job-description" style={{ whiteSpace: 'pre-line', marginTop: '0.75rem' }}>
+                          {career.description}
+                        </p>
+                      )}
+                    </div>
+                    <div
+                      className="career-job-arrow"
+                      style={{
+                        transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.2s ease'
+                      }}
+                    >
+                      <FaChevronDown />
+                    </div>
                   </div>
-                  <div className="career-job-arrow">
-                    <FaChevronDown />
-                  </div>
-                </div>
-              ))
+                );
+              })
             ) : (
               <div className="no-careers-message">
                 <h3>No positions found for this category</h3>
@@ -384,6 +546,45 @@ const Career = () => {
                 disabled={isSubmitting}
               />
             </div>
+
+            <div className="form-field">
+              <FaBriefcase className="field-icon" />
+              <select
+                name="jobRole"
+                value={formData.jobRole}
+                onChange={handleInputChange}
+                className="contact-input"
+                required
+                disabled={isSubmitting}
+                style={{ color: formData.jobRole ? '#fff' : '#94a3b8' }}
+              >
+                <option value="" style={{ background: '#18162c', color: '#94a3b8' }}>Select Job Role</option>
+                {careerData.map((career) => (
+                  <option key={career.id} value={career.title} style={{ background: '#18162c', color: '#fff' }}>
+                    {career.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-field">
+              <FaBriefcase className="field-icon" />
+              <select
+                name="preferredLocation"
+                value={formData.preferredLocation}
+                onChange={handleInputChange}
+                className="contact-input"
+                required
+                disabled={isSubmitting}
+                style={{ color: formData.preferredLocation ? '#fff' : '#94a3b8' }}
+              >
+                <option value="" style={{ background: '#18162c', color: '#94a3b8' }}>Preferred Location</option>
+                <option value="Noida" style={{ background: '#18162c', color: '#fff' }}>Noida</option>
+                <option value="Gurgaon" style={{ background: '#18162c', color: '#fff' }}>Gurgaon</option>
+                <option value="Delhi" style={{ background: '#18162c', color: '#fff' }}>Delhi</option>
+                <option value="Haryana" style={{ background: '#18162c', color: '#fff' }}>Haryana</option>
+              </select>
+            </div>
             
             <div className="form-field">
               <FaBriefcase className="field-icon" />
@@ -451,6 +652,126 @@ const Career = () => {
           </div>
         </div>
       </div>
+
+      {/* General Requirements & How to Apply Section */}
+      <section
+        style={{
+          maxWidth: '1200px',
+          margin: '3rem auto 1rem',
+          padding: '0 1.5rem',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+          gap: '1.5rem',
+        }}
+      >
+        <div
+          style={{
+            background: 'rgba(24, 22, 44, 0.9)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            borderRadius: '16px',
+            padding: '1.75rem',
+          }}
+        >
+          <h3 style={{ color: '#fff', fontSize: '1.35rem', fontWeight: 700, marginBottom: '1rem' }}>
+            General Requirements
+          </h3>
+          <ul style={{ color: '#cbd5e1', lineHeight: 1.8, paddingLeft: '1.2rem', margin: 0 }}>
+            <li>Minimum 3 years of relevant professional experience.</li>
+            <li>Strong problem-solving and analytical skills.</li>
+            <li>Ability to work independently and within a technical team.</li>
+            <li>Experience working on production-level applications.</li>
+            <li>Good understanding of software development lifecycle (SDLC).</li>
+            <li>Strong communication and documentation skills.</li>
+            <li>Ability to take ownership of projects and deliverables.</li>
+          </ul>
+        </div>
+
+        <div
+          style={{
+            background: 'rgba(24, 22, 44, 0.9)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            borderRadius: '16px',
+            padding: '1.75rem',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div>
+            <h3 style={{ color: '#fff', fontSize: '1.35rem', fontWeight: 700, marginBottom: '0.75rem' }}>
+              How to Apply
+            </h3>
+            <p style={{ color: '#cbd5e1', marginBottom: '0.75rem' }}>
+              Interested candidates can share their updated resumes along with:
+            </p>
+            <ul style={{ color: '#cbd5e1', lineHeight: 1.8, paddingLeft: '1.2rem', margin: 0 }}>
+              <li>Total years of experience.</li>
+              <li>Primary technical specialization.</li>
+              <li>Current CTC and expected CTC.</li>
+              <li>Notice period.</li>
+              <li>Portfolio, GitHub, or LinkedIn profile (if available).</li>
+            </ul>
+          </div>
+
+          <div
+            style={{
+              marginTop: '1.5rem',
+              paddingTop: '1.25rem',
+              borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '0.75rem',
+            }}
+          >
+            <a
+              href="mailto:operations@maydiv.com"
+              style={{
+                flex: '1 1 200px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.2rem',
+                padding: '0.75rem 1rem',
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.16), rgba(168, 85, 247, 0.16))',
+                border: '1px solid rgba(236, 72, 153, 0.35)',
+                textDecoration: 'none',
+              }}
+            >
+              <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#f472b6', fontWeight: 700 }}>
+                Apply at
+              </span>
+              <span style={{ fontSize: '0.95rem', color: '#ffffff', fontWeight: 600 }}>
+                operations@maydiv.com
+              </span>
+            </a>
+
+            <a
+              href="https://maydiv.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                flex: '1 1 180px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.2rem',
+                padding: '0.75rem 1rem',
+                borderRadius: '12px',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                textDecoration: 'none',
+              }}
+            >
+              <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#c084fc', fontWeight: 700 }}>
+                Website
+              </span>
+              <span style={{ fontSize: '0.95rem', color: '#ffffff', fontWeight: 600 }}>
+                maydiv.com
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+
       <Testimonial />
       
       <Footer />

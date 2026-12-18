@@ -3,17 +3,17 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { 
-  FaUser, 
-  FaLock, 
-  FaSignOutAlt, 
-  FaSearch, 
-  FaFilePdf, 
-  FaDownload, 
-  FaEye, 
-  FaTrash, 
-  FaSync, 
-  FaEnvelope, 
+import {
+  FaUser,
+  FaLock,
+  FaSignOutAlt,
+  FaSearch,
+  FaFilePdf,
+  FaDownload,
+  FaEye,
+  FaTrash,
+  FaSync,
+  FaEnvelope,
   FaClock,
   FaCheckCircle,
   FaExclamationTriangle,
@@ -53,13 +53,15 @@ export default function ResumesDashboard() {
   const [customDate, setCustomDate] = useState('');
   const [locationFilter, setLocationFilter] = useState('ALL');
   const [customLocation, setCustomLocation] = useState('');
-  
+  const [roleFilter, setRoleFilter] = useState('ALL');
+  const [customRole, setCustomRole] = useState('');
+
   // Selection State
   const [selectedIds, setSelectedIds] = useState([]);
   const [deleteLoadingId, setDeleteLoadingId] = useState(null);
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [actionMessage, setActionMessage] = useState({ type: '', text: '' });
-  
+
   // Cleanup Modal State
   const [showCleanupModal, setShowCleanupModal] = useState(false);
   const [cleanupTargetDate, setCleanupTargetDate] = useState('');
@@ -69,7 +71,7 @@ export default function ResumesDashboard() {
     try {
       localStorage.removeItem('maydiv_resume_auth');
       localStorage.removeItem('maydiv_resume_auth_time');
-    } catch (e) {}
+    } catch (e) { }
     setUsernameInput('');
     setPasswordInput('');
     setSelectedIds([]);
@@ -134,7 +136,7 @@ export default function ResumesDashboard() {
             setMinutesRemaining(Math.ceil(remaining / 60000));
           }
         }
-      } catch (e) {}
+      } catch (e) { }
     }, 10000);
 
     return () => clearInterval(timerInterval);
@@ -155,7 +157,7 @@ export default function ResumesDashboard() {
       try {
         localStorage.setItem('maydiv_resume_auth', 'true');
         localStorage.setItem('maydiv_resume_auth_time', now);
-      } catch (e) {}
+      } catch (e) { }
       setMinutesRemaining(30);
       fetchApplications();
     } else {
@@ -278,7 +280,7 @@ export default function ResumesDashboard() {
   };
 
   const handleToggleSelect = (id) => {
-    setSelectedIds(prev => 
+    setSelectedIds(prev =>
       prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
     );
   };
@@ -290,30 +292,44 @@ export default function ResumesDashboard() {
       (app.name && app.name.toLowerCase().includes(q)) ||
       (app.email && app.email.toLowerCase().includes(q)) ||
       (app.message && app.message.toLowerCase().includes(q)) ||
-      (app.resume_file && app.resume_file.toLowerCase().includes(q))
+      (app.resume_file && app.resume_file.toLowerCase().includes(q)) ||
+      (app.pdf_text && app.pdf_text.toLowerCase().includes(q))
     );
 
     if (!matchesSearch) return false;
 
     if (locationFilter !== 'ALL') {
-      const locText = `${app.location || ''} ${app.message || ''}`.toLowerCase();
+      const locText = `${app.location || ''} ${app.message || ''} ${app.pdf_text || ''}`.toLowerCase();
       if (locationFilter === 'OTHER') {
         const customLoc = customLocation.trim().toLowerCase();
         if (customLoc && !locText.includes(customLoc)) return false;
       } else {
         const locationKeywords = {
-          Remote: ['remote', 'wfh', 'work from home'],
-          Delhi: ['delhi', 'new delhi', 'ncr'],
           Noida: ['noida'],
           Gurgaon: ['gurgaon', 'gurugram'],
-          Bangalore: ['bangalore', 'bengaluru'],
-          Mumbai: ['mumbai'],
-          Pune: ['pune'],
-          Hyderabad: ['hyderabad'],
-          Jaipur: ['jaipur'],
+          Delhi: ['delhi', 'new delhi', 'ncr'],
+          Haryana: ['haryana', 'faridabad', 'gurugram', 'gurgaon', 'panipat', 'ambala', 'rohtak', 'hisar', 'karnal'],
         };
         const keywords = locationKeywords[locationFilter] || [locationFilter.toLowerCase()];
         if (!keywords.some(kw => locText.includes(kw))) return false;
+      }
+    }
+
+    if (roleFilter !== 'ALL') {
+      const roleText = `${app.role || ''} ${app.message || ''} ${app.resume_file || ''} ${app.pdf_text || ''}`.toLowerCase();
+      if (roleFilter === 'OTHER') {
+        const customR = customRole.trim().toLowerCase();
+        if (customR && !roleText.includes(customR)) return false;
+      } else {
+        const roleKeywords = {
+          'Full Stack Developer': ['full stack', 'fullstack', 'react', 'next.js', 'node.js', 'express', 'nestjs'],
+          'AI / ML Engineer': ['ai / ml', 'ai/ml', 'machine learning', 'deep learning', 'llm', 'generative ai', 'langchain', 'rag'],
+          'System Design / Software Architect': ['system design', 'software architect', 'microservices', 'distributed systems'],
+          'QA Engineer / Automation Tester': ['qa engineer', 'automation tester', 'selenium', 'cypress', 'playwright', 'postman'],
+          'DevOps Engineer': ['devops', 'docker', 'kubernetes', 'terraform', 'ansible', 'ci/cd'],
+        };
+        const keywords = roleKeywords[roleFilter] || [roleFilter.toLowerCase()];
+        if (!keywords.some(kw => roleText.includes(kw))) return false;
       }
     }
 
@@ -364,13 +380,13 @@ export default function ResumesDashboard() {
         <div className="resume-login-card">
           <div className="resume-login-logo">
             <Link href="/">
-              <Image 
-                src="/logo.png" 
-                alt="MayDiv Logo" 
-                width={240} 
-                height={75} 
-                priority 
-                unoptimized 
+              <Image
+                src="/logo.png"
+                alt="MayDiv Logo"
+                width={240}
+                height={75}
+                priority
+                unoptimized
                 style={{ height: '56px', width: 'auto', objectFit: 'contain' }}
               />
             </Link>
@@ -482,13 +498,13 @@ export default function ResumesDashboard() {
       <header className="resume-dash-header">
         <div className="resume-header-logo-group">
           <Link href="/">
-            <Image 
-              src="/logo.png" 
-              alt="MayDiv Logo" 
-              width={180} 
-              height={55} 
-              priority 
-              unoptimized 
+            <Image
+              src="/logo.png"
+              alt="MayDiv Logo"
+              width={180}
+              height={55}
+              priority
+              unoptimized
               style={{ height: '42px', width: 'auto', objectFit: 'contain' }}
             />
           </Link>
@@ -636,24 +652,42 @@ export default function ResumesDashboard() {
             )}
           </div>
 
-          {/* Location & Date Filter Controls */}
+          {/* Location, Role & Date Filter Controls */}
           <div className="resume-filter-controls">
+            <select
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              className="resume-select-filter"
+            >
+              <option value="ALL">💼 All Roles</option>
+              <option value="Full Stack Developer">💻 Full Stack Developer</option>
+              <option value="AI / ML Engineer">🤖 AI / ML Engineer</option>
+              <option value="System Design / Software Architect">🏗️ System Design / Software Architect</option>
+              <option value="QA Engineer / Automation Tester">🧪 QA Engineer / Automation Tester</option>
+              <option value="DevOps Engineer">⚙️ DevOps Engineer</option>
+              <option value="OTHER">🔍 Custom Role...</option>
+            </select>
+
+            {roleFilter === 'OTHER' && (
+              <input
+                type="text"
+                placeholder="Type role / skill..."
+                value={customRole}
+                onChange={(e) => setCustomRole(e.target.value)}
+                className="resume-date-input"
+              />
+            )}
+
             <select
               value={locationFilter}
               onChange={(e) => setLocationFilter(e.target.value)}
               className="resume-select-filter"
             >
               <option value="ALL">📍 All Locations</option>
-              <option value="Remote">🏠 Remote / WFH</option>
-              <option value="Delhi">📍 Delhi / NCR</option>
               <option value="Noida">📍 Noida</option>
-              <option value="Gurgaon">📍 Gurgaon / Gurugram</option>
-              <option value="Bangalore">📍 Bangalore / Bengaluru</option>
-              <option value="Mumbai">📍 Mumbai</option>
-              <option value="Pune">📍 Pune</option>
-              <option value="Hyderabad">📍 Hyderabad</option>
-              <option value="Jaipur">📍 Jaipur</option>
-              <option value="OTHER">🔍 Custom Location...</option>
+              <option value="Gurgaon">📍 Gurgaon</option>
+              <option value="Delhi">📍 Delhi</option>
+              <option value="Haryana">📍 Haryana</option>
             </select>
 
             {locationFilter === 'OTHER' && (
@@ -755,8 +789,8 @@ export default function ResumesDashboard() {
                 ) : filteredApplications.length === 0 ? (
                   <tr>
                     <td colSpan="7" style={{ padding: '4rem', textAlign: 'center', color: '#94a3b8' }}>
-                      {searchQuery || dateFilter !== 'ALL' || locationFilter !== 'ALL' 
-                        ? 'No applicants match your search/date filter.' 
+                      {searchQuery || dateFilter !== 'ALL' || locationFilter !== 'ALL' || roleFilter !== 'ALL'
+                        ? 'No applicants match your search/date filter.'
                         : 'No applications found in the database.'}
                     </td>
                   </tr>
@@ -803,12 +837,12 @@ export default function ResumesDashboard() {
                           {hasResume ? (
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#38bdf8' }}>
                               <FaFilePdf style={{ color: '#f43f5e', fontSize: '1.2rem', flexShrink: 0 }} />
-                              <span style={{ 
-                                fontSize: '0.82rem', 
-                                maxWidth: '170px', 
-                                overflow: 'hidden', 
-                                textOverflow: 'ellipsis', 
-                                whiteSpace: 'nowrap' 
+                              <span style={{
+                                fontSize: '0.82rem',
+                                maxWidth: '170px',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap'
                               }} title={app.resume_file}>
                                 {app.resume_file}
                               </span>
